@@ -32,7 +32,10 @@ CREATE DATABASE cooking_db;
 -- (most dependent first, so foreign key constraints aren't violated)
 -- ============================================================
 
-
+DROP TABLE IF EXISTS recipe_ingredients;
+DROP TABLE IF EXISTS recipes;
+DROP TABLE IF EXISTS ingredients;
+DROP TABLE IF EXISTS chefs;
 
 -- ============================================================
 -- Step 3: Create tables in dependency order
@@ -46,11 +49,50 @@ CREATE DATABASE cooking_db;
 --   [ ] At least two columns across the schema have NOT NULL constraints
 -- ============================================================
 
+CREATE TABLE chefs (
+    chef_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    hometown VARCHAR(100) NOT NULL,
+    specialty_cuisine VARCHAR(100) NOT NULL
+);
 
+CREATE TABLE recipes (
+    recipe_id SERIAL PRIMARY KEY,
+    chef_id INTEGER NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    cook_time INTEGER NOT NULL,
+
+    FOREIGN KEY (chef_id) REFERENCES chefs(chef_id)
+);
+
+CREATE TABLE ingredients (
+    ingredient_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    unit VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE recipe_ingredients (
+    recipe_id INTEGER NOT NULL,
+    ingredient_id INTEGER NOT NULL,
+    quantity NUMERIC NOT NULL,
+
+    PRIMARY KEY (recipe_id, ingredient_id),
+
+    FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id),
+    FOREIGN KEY (ingredient_id) REFERENCES ingredients(ingredient_id)
+);
 
 -- ============================================================
 -- Step 4: Seed each table with at least 3 rows of realistic data
 -- ============================================================
+
+
+INSERT INTO chefs (name, hometown, specialty_cuisine) VALUES
+('Marcus Samuelsson', 'Ethiopia', 'Ethiopian/Global'),
+('Sofia Reyes', 'Mexico City', 'Mexican'),
+('James Park', 'Seoul', 'Korean');
+
 
 
 
