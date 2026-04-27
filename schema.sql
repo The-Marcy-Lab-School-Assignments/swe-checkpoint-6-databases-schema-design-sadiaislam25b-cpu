@@ -104,18 +104,38 @@ INSERT INTO chefs (name, hometown, specialty_cuisine) VALUES
 -- What recipes has the chef named 'Marcus Samuelsson' authored?
 -- Show the recipe title and cook time in minutes.
 
+SELECT recipes.title, recipes.cook_time
+FROM recipes
+JOIN chefs ON recipes.chef_id = chefs.chef_id
+WHERE chefs.name = 'Marcus Samuelsson';
 
 -- Question 2:
 -- What ingredients does the recipe titled 'Jollof Rice' use?
 -- Show the ingredient name, unit, and quantity.
 
+SELECT ingredients.name, ingredients.unit, recipe_ingredients.quantity
+FROM recipe_ingredients
+JOIN ingredients ON recipe_ingredients.ingredient_id = ingredients.ingredient_id
+JOIN recipes ON recipes.recipe_id = recipe_ingredients.recipe_id
+WHERE recipes.title = 'Jollof Rice';
 
 -- Question 3:
 -- How many recipes has each chef authored?
 -- Show the chef's name and their recipe count.
 -- Order by recipe count from highest to lowest.
 
+SELECT chefs.name, COUNT(recipes.recipe_id) AS recipe_count
+FROM chefs
+LEFT JOIN recipes ON chefs.chef_id = recipes.chef_id
+GROUP BY chefs.chef_id, chefs.name
+ORDER BY recipe_count DESC;
 
 -- Question 4:
 -- Which ingredients are used in more than 3 recipes?
 -- Show the ingredient name and the number of recipes it appears in.
+
+SELECT ingredients.name, COUNT(recipe_ingredients.recipe_id) AS recipe_count
+FROM ingredients
+JOIN recipe_ingredients ON ingredients.ingredient_id = recipe_ingredients.ingredient_id
+GROUP BY ingredients.ingredient_id, ingredients.name
+HAVING COUNT(recipe_ingredients.recipe_id) > 3;
