@@ -32,7 +32,10 @@ CREATE DATABASE cooking_db;
 -- (most dependent first, so foreign key constraints aren't violated)
 -- ============================================================
 
-
+DROP TABLE IF EXISTS recipe_ingredients;
+DROP TABLE IF EXISTS recipes;
+DROP TABLE IF EXISTS ingredients;
+DROP TABLE IF EXISTS chefs;
 
 -- ============================================================
 -- Step 3: Create tables in dependency order
@@ -46,11 +49,50 @@ CREATE DATABASE cooking_db;
 --   [ ] At least two columns across the schema have NOT NULL constraints
 -- ============================================================
 
+CREATE TABLE chefs (
+    chef_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    hometown VARCHAR(100) NOT NULL,
+    specialty_cuisine VARCHAR(100) NOT NULL
+);
 
+CREATE TABLE recipes (
+    recipe_id SERIAL PRIMARY KEY,
+    chef_id INTEGER NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    cook_time INTEGER NOT NULL,
+
+    FOREIGN KEY (chef_id) REFERENCES chefs(chef_id)
+);
+
+CREATE TABLE ingredients (
+    ingredient_id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    unit VARCHAR(50) NOT NULL
+);
+
+CREATE TABLE recipe_ingredients (
+    recipe_id INTEGER NOT NULL,
+    ingredient_id INTEGER NOT NULL,
+    quantity NUMERIC NOT NULL,
+
+    PRIMARY KEY (recipe_id, ingredient_id),
+
+    FOREIGN KEY (recipe_id) REFERENCES recipes(recipe_id),
+    FOREIGN KEY (ingredient_id) REFERENCES ingredients(ingredient_id)
+);
 
 -- ============================================================
 -- Step 4: Seed each table with at least 3 rows of realistic data
 -- ============================================================
+
+
+INSERT INTO chefs (name, hometown, specialty_cuisine) VALUES
+('Marcus Samuelsson', 'Ethiopia', 'Ethiopian/Global'),
+('Sofia Reyes', 'Mexico City', 'Mexican'),
+('James Park', 'Seoul', 'Korean');
+
 
 
 
@@ -62,18 +104,38 @@ CREATE DATABASE cooking_db;
 -- What recipes has the chef named 'Marcus Samuelsson' authored?
 -- Show the recipe title and cook time in minutes.
 
+SELECT recipes.title, recipes.cook_time
+FROM recipes
+JOIN chefs ON recipes.chef_id = chefs.chef_id
+WHERE chefs.name = 'Marcus Samuelsson';
 
 -- Question 2:
 -- What ingredients does the recipe titled 'Jollof Rice' use?
 -- Show the ingredient name, unit, and quantity.
 
+SELECT ingredients.name, ingredients.unit, recipe_ingredients.quantity
+FROM recipe_ingredients
+JOIN ingredients ON recipe_ingredients.ingredient_id = ingredients.ingredient_id
+JOIN recipes ON recipes.recipe_id = recipe_ingredients.recipe_id
+WHERE recipes.title = 'Jollof Rice';
 
 -- Question 3:
 -- How many recipes has each chef authored?
 -- Show the chef's name and their recipe count.
 -- Order by recipe count from highest to lowest.
 
+SELECT chefs.name, COUNT(recipes.recipe_id) AS recipe_count
+FROM chefs
+LEFT JOIN recipes ON chefs.chef_id = recipes.chef_id
+GROUP BY chefs.chef_id, chefs.name
+ORDER BY recipe_count DESC;
 
 -- Question 4:
 -- Which ingredients are used in more than 3 recipes?
 -- Show the ingredient name and the number of recipes it appears in.
+
+SELECT ingredients.name, COUNT(recipe_ingredients.recipe_id) AS recipe_count
+FROM ingredients
+JOIN recipe_ingredients ON ingredients.ingredient_id = recipe_ingredients.ingredient_id
+GROUP BY ingredients.ingredient_id, ingredients.name
+HAVING COUNT(recipe_ingredients.recipe_id) > 3;
